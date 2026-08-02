@@ -18,7 +18,7 @@
   <div class="container site-header__container">
 
     <a class="brand" href="#home" aria-label="S.F.S School Kodani — Home">
-      <img src="/assets/images/sfs-logo.png" alt="S.F.S School Kodani Logo" class="brand__logo">
+      <img src="/assets/images/sfs-logo.png" alt="S.F.S School Kodani Logo" class="brand__logo" width="46" height="46">
       <span class="brand__text">
         <span class="brand__name">S.F.S Kodani</span>
         <span class="brand__tagline">LKG &ndash; Class X &middot; Karnataka State Board</span>
@@ -26,13 +26,15 @@
     </a>
 
     <nav class="primary-nav" aria-label="Main Navigation">
-      <ul class="primary-nav__list">
+      <ul class="primary-nav__list" id="primary-menu">
         <li><a href="#home" class="nav-link">Home</a></li>
         <li><a href="#about" class="nav-link">About</a></li>
         <li><a href="#academics" class="nav-link">Academics</a></li>
         <li><a href="#admissions" class="nav-link">Admissions</a></li>
         <li><a href="#gallery" class="nav-link">Gallery</a></li>
         <li><a href="#contact" class="nav-link">Contact</a></li>
+        <li class="mobile-only-action"><a href="/portal/login.html" class="nav-link">Student Portal</a></li>
+        <li class="mobile-only-action"><a href="#admissions" class="nav-link nav-link--cta">Enquire Now &rarr;</a></li>
       </ul>
 
       <div class="header-actions">
@@ -47,7 +49,7 @@
         <a class="btn btn--primary btn--sm nav-cta" href="#admissions">Enquire Now</a>
       </div>
 
-      <button class="nav-toggle" aria-label="Open navigation menu" aria-expanded="false">
+      <button class="nav-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-menu">
         <span class="nav-toggle__bar"></span>
         <span class="nav-toggle__bar"></span>
         <span class="nav-toggle__bar"></span>

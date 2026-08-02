@@ -9,6 +9,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -26,13 +28,19 @@ body {
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
 }
 
 img,
 picture,
-svg {
+svg,
+video,
+canvas {
   display: block;
   max-width: 100%;
+  height: auto;
 }
 
 h1, h2, h3, h4 {

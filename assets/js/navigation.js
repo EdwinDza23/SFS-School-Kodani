@@ -1,5 +1,5 @@
 /**
- * Mobile Navigation Toggle and Header Scroll Behavior
+ * Mobile Navigation Toggle, Backdrop Overlay, Swipe-Close & Header Scroll Behavior
  */
 
 export function initNavigation() {
@@ -8,10 +8,20 @@ export function initNavigation() {
   const menu = document.querySelector(".primary-nav__list");
 
   if (toggle && menu) {
+    // Ensure Backdrop element exists in DOM
+    let backdrop = document.querySelector(".nav-backdrop");
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.className = "nav-backdrop";
+      document.body.appendChild(backdrop);
+    }
+
     function openMenu() {
       menu.classList.add("is-open");
+      backdrop.classList.add("is-active");
       toggle.setAttribute("aria-expanded", "true");
       document.body.style.overflow = "hidden";
+      document.body.style.touchAction = "none";
 
       const firstLink = menu.querySelector("a");
       if (firstLink) firstLink.focus();
@@ -19,8 +29,10 @@ export function initNavigation() {
 
     function closeMenu() {
       menu.classList.remove("is-open");
+      backdrop.classList.remove("is-active");
       toggle.setAttribute("aria-expanded", "false");
       document.body.style.overflow = "";
+      document.body.style.touchAction = "";
     }
 
     toggle.addEventListener("click", () => {
@@ -28,12 +40,38 @@ export function initNavigation() {
       isOpen ? closeMenu() : openMenu();
     });
 
+    // Close on backdrop click
+    backdrop.addEventListener("click", closeMenu);
+
+    // Close after clicking a menu item
     menu.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
         closeMenu();
       });
     });
 
+    // Touch swipe-to-close gesture support (swiping right closes drawer)
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    menu.addEventListener("touchstart", (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    menu.addEventListener("touchend", (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = Math.abs(touchEndY - touchStartY);
+
+      // Horizontal swipe to the right (> 50px) with minimal vertical movement
+      if (deltaX > 50 && deltaY < 80 && menu.classList.contains("is-open")) {
+        closeMenu();
+      }
+    }, { passive: true });
+
+    // Keyboard Navigation & Focus Trapping
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && menu.classList.contains("is-open")) {
         closeMenu();
@@ -59,6 +97,7 @@ export function initNavigation() {
     });
   }
 
+  // Header Scroll Shadow
   if (header) {
     const onScroll = () => {
       header.classList.toggle("is-scrolled", window.scrollY > 8);
