@@ -1,12 +1,7 @@
 [build]
-  command = "npm run build"
-  publish = "_site"
+  publish = "."
 
-[build.environment]
-  NODE_VERSION = "20"
-
-# Clean, trailing-slash URLs (Eleventy already outputs /about-us/index.html,
-# Netlify serves that as /about-us/ automatically — this just forces the form).
+# Clean, trailing-slash URLs for static HTML site
 [[redirects]]
   from = "/*.html"
   to = "/:splat"
