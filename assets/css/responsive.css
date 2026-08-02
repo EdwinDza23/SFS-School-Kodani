@@ -180,12 +180,22 @@
      4. Hero Heading (h1) -> order: 2
      5. Hero Description (p) -> order: 3
      6. Hero Image(s) (.hero__visual) -> order: 4
-     7. Primary CTA (.hero__actions-primary) -> order: 5
-     8. Secondary CTA (.hero__actions-secondary) -> order: 6
-     9. Statistics (.hero__trust-row) -> order: 7
+     7. Primary CTA (.hero__actions-primary inside .hero__actions) -> order: 5
+     8. Secondary CTA (.hero__actions-secondary inside .hero__actions) -> order: 5
+     9. Statistics (.hero__trust-row) -> order: 6
   -------------------------------------------------- */
   .hero {
     padding-block: clamp(1.25rem, 3vw, 2rem) clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  /* Force visibility for data-reveal elements inside hero when display: contents is used */
+  .hero [data-reveal],
+  .hero__copy,
+  .hero__copy > *,
+  .hero__visual {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
   }
 
   .hero .container {
@@ -281,13 +291,17 @@
   }
 
   .hero__actions {
-    display: contents;
+    order: 5;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
   }
 
   .hero__actions-primary {
-    order: 5;
     width: 100%;
-    margin-bottom: 0.1rem;
   }
 
   .hero__actions-primary .btn {
@@ -300,12 +314,10 @@
   }
 
   .hero__actions-secondary {
-    order: 6;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
     width: 100%;
-    margin-bottom: 0.35rem;
   }
 
   .hero__actions-secondary .btn {
@@ -318,7 +330,7 @@
   }
 
   .hero__trust-row {
-    order: 7;
+    order: 6;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem 1rem;
