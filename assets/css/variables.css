@@ -1,0 +1,126 @@
+/*
+  Design Tokens — S.F.S School Kodani
+  ------------------------------------------------------------
+  Warm, premium, nature-rooted palette. Deep palm-grove green
+  as trust anchor, marigold gold for CTAs, warm ivory canvas background.
+*/
+
+:root {
+  /* ---------- Color: primary (palm / valley green) ---------- */
+  --color-primary-900: #122E24;
+  --color-primary-800: #183D30;
+  --color-primary-700: #1F5A45;
+  --color-primary-600: #276B53;
+  --color-primary-500: #2F7A5E;
+  --color-primary-200: #B9DACB;
+  --color-primary-100: #DCEDE3;
+  --color-primary-50:  #EDF6F1;
+
+  /* ---------- Color: accent (marigold gold) ---------- */
+  --color-accent-700: #B9791E;
+  --color-accent-600: #E8A33D;
+  --color-accent-500: #F0B85C;
+  --color-accent-400: #F5CC82;
+  --color-accent-300: #F9DCA6;
+  --color-accent-200: #FCECC8;
+  --color-accent-100: #FBEBD1;
+
+  /* ---------- Color: supporting warmth ---------- */
+  --color-coral-600: #C9542E;
+  --color-coral-100: #F7E3DA;
+
+  /* ---------- Color: neutrals ---------- */
+  --color-canvas: #FBF8F2;
+  --color-canvas-alt: #F3EEE1;
+  --color-surface: #FFFFFF;
+  --color-ink-900: #1C2420;
+  --color-ink-700: #3A443E;
+  --color-ink-500: #62705E;
+  --color-ink-border: #E4DCC9;
+
+  /* Semantic aliases */
+  --color-bg: var(--color-canvas);
+  --color-bg-alt: var(--color-canvas-alt);
+  --color-surface-card: var(--color-surface);
+  --color-text: var(--color-ink-900);
+  --color-text-muted: var(--color-ink-500);
+  --color-border: var(--color-ink-border);
+  --color-brand: var(--color-primary-700);
+  --color-brand-strong: var(--color-primary-900);
+  --color-cta: var(--color-accent-600);
+  --color-cta-hover: var(--color-accent-700);
+  --color-link: var(--color-primary-700);
+
+  /* RGB values for rgba() usage */
+  --color-canvas-rgb: 251, 248, 242;
+  --color-text-rgb: 28, 36, 32;
+  --color-brand-strong-rgb: 18, 46, 36;
+
+  /* ---------- Typography ---------- */
+  --font-display: "Fraunces", "Iowan Old Style", "Georgia", serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --fs-900: clamp(2.75rem, 2.1rem + 2.6vw, 4.5rem);   /* hero H1 */
+  --fs-800: clamp(2.1rem, 1.7rem + 1.8vw, 3.1rem);    /* section H2 */
+  --fs-700: clamp(1.6rem, 1.4rem + 0.9vw, 2rem);      /* card / sub H3 */
+  --fs-600: 1.375rem;
+  --fs-500: 1.125rem;
+  --fs-400: 1rem;
+  --fs-300: 0.875rem;
+  --fs-200: 0.75rem;
+
+  --lh-tight: 1.1;
+  --lh-snug: 1.3;
+  --lh-normal: 1.6;
+
+  --tracking-wide: 0.08em;
+
+  /* ---------- Spacing ---------- */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+  --space-8: 8rem;
+
+  /* ---------- Shape ---------- */
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-xl: 28px;   /* alias — keeps all large cards identical */
+  --radius-pill: 999px;
+
+  /* ---------- Elevation ---------- */
+  --shadow-soft: 0 20px 45px -24px rgba(18, 46, 36, 0.35);
+  --shadow-card: 0 14px 30px -18px rgba(18, 46, 36, 0.22);
+  --shadow-float: 0 24px 60px -20px rgba(18, 46, 36, 0.28);
+
+  /* ---------- Motion (Framer Physics) ---------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-framer: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-decel: cubic-bezier(0, 0, 0.25, 1);
+
+  --duration-fast: 200ms;
+  --duration-normal: 360ms;
+  --duration-base: 480ms;
+  --duration-slow: 750ms;
+
+  /* ---------- WCAG 2.2 Focus ---------- */
+  --focus-ring: 0 0 0 3px var(--color-accent-500);
+
+  /* ---------- Layout ---------- */
+  --container-max: 1240px;
+  --container-pad: clamp(1.25rem, 4vw, 3rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

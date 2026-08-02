@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Portal Login &middot; S.F.S Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+  <meta name="theme-color" content="#122E24">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-topbar">
+      <div class="container">
+        <a class="brand" href="/portal/login.html">
+          <img src="/assets/images/sfs-logo.png" alt="S.F.S School Kodani Logo" class="brand__logo">
+          <span class="brand__text">
+            <span class="brand__name">Family Portal</span>
+          </span>
+        </a>
+        <a href="/index.html">&larr; Back to main site</a>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <div class="container">
+        <div class="portal-card" data-reveal="scale">
+          <div style="text-align: center; margin-bottom: 1rem;">
+            <img src="/assets/images/sfs-logo.png" alt="S.F.S School Kodani Logo" style="width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(18, 46, 36, 0.15));">
+          </div>
+          <h1 class="visually-hidden">Family Portal Login</h1>
+          <span class="eyebrow">Family Portal</span>
+          <h2>Log in to your account</h2>
+          <p class="text-muted">
+            Real authentication is a Phase 2 build (backend required). This is a
+            static placeholder so the navigation and visual shell are already in
+            place.
+          </p>
+
+          <form>
+            <div class="form-field">
+              <label for="login-id">Registered phone or email</label>
+              <input type="text" id="login-id" name="login_id" disabled />
+            </div>
+            <div class="form-field">
+              <label for="login-pass">Password</label>
+              <input type="password" id="login-pass" name="password" disabled />
+            </div>
+            <button type="button" class="btn btn--primary btn--full" disabled>Log In (Phase 2)</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/assets/js/main.js" type="module"></script>
+</body>
+</html>
