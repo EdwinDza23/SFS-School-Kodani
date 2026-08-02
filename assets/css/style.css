@@ -762,26 +762,11 @@
   border-radius: var(--radius-sm);
 }
 
-@media (max-width: 768px) {
-  .legacy-grid {
-    grid-template-columns: 1fr;
-  }
-}
+/* ----
+   Stats & legacy grid responsive rules are in responsive.css.
+   (768px, 992px, 576px breakpoints are all handled there.)
+---- */
 
-@media (max-width: 992px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 576px) {
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-  .stats-showcase {
-    padding: 1.5rem 1rem;
-  }
-}
 
 /* ---------- Forms ---------- */
 .form-field {
@@ -874,15 +859,23 @@
     var(--color-canvas);
 }
 
-.hero .container {
+/* Desktop: two-column hero layout */
+.hero__container {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "copy  visual"
+    "ctas  visual"
+    "stats visual";
+  gap: clamp(1rem, 2vw, 1.5rem) clamp(2rem, 5vw, 4rem);
+  align-items: start;
 }
 
 .hero__copy {
+  grid-area: copy;
   width: 100%;
+  align-self: end;
 }
 
 .hero__copy h1 {
@@ -893,31 +886,43 @@
   font-size: var(--fs-500);
   color: var(--color-ink-700);
   max-width: 46ch;
+  margin-bottom: 0;
 }
 
-.hero__actions {
+/* Desktop hero CTAs — placed on grid area below copy */
+.hero__ctas {
+  grid-area: ctas;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding-top: var(--space-3);
+  align-self: start;
+}
+
+.hero__ctas-secondary {
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
-  margin-top: var(--space-3);
-  align-items: center;
 }
 
-.hero__actions-primary {
-  display: inline-flex;
+/* Desktop hero button sizes */
+.btn--hero {
+  /* inherits from .btn */
 }
 
-.hero__actions-secondary {
-  display: inline-flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+.btn--hero-sm {
+  /* inherits from .btn */
 }
 
 .hero__trust-row {
+  grid-area: stats;
   display: flex;
   gap: var(--space-4);
-  margin-top: var(--space-5);
+  margin-top: var(--space-3);
   flex-wrap: wrap;
+  align-self: start;
+  padding-top: 0;
 }
 
 .hero__trust-item {
@@ -938,10 +943,14 @@
 }
 
 .hero__visual {
+  grid-area: visual;
   position: relative;
   width: 100%;
-  min-height: clamp(320px, 45vh, 420px);
+  min-height: clamp(320px, 45vh, 480px);
+  align-self: stretch;
+  grid-row: 1 / 4;
 }
+
 
 .hero__pane {
   position: absolute;
@@ -1072,11 +1081,11 @@
   color: var(--color-ink-500);
 }
 
-/* Contact Grid Desktop */
+/* Contact Grid Desktop — the authoritative definition */
 .contact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2.5rem;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
 }
 
 .admissions-band {
@@ -1145,10 +1154,6 @@
 
 .eyebrow--cta {
   color: var(--color-accent-500);
-}
-
-.hero__actions--spaced {
-  margin-top: var(--space-4);
 }
 
 /* ---------- Admissions & Contact pages ---------- */
@@ -1220,11 +1225,7 @@
   margin-inline: auto;
 }
 
-.contact-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-6);
-}
+/* Duplicate .contact-grid removed — see line ~1076 above */
 
 .contact-details {
   list-style: none;
@@ -1644,7 +1645,7 @@
 
 .announcement-ticker__text {
   margin: 0;
-  white-space: nowrap;
+  white-space: nowrap; /* Overridden to normal on mobile in responsive.css */
   font-weight: 500;
 }
 
@@ -1791,6 +1792,12 @@
   display: block;
   transition: transform var(--duration-slow) var(--ease-out);
 }
+
+/* Gallery placeholder divs (used before real images are uploaded) */
+.gallery-card > div:not(.gallery-card__overlay) {
+  height: 220px;
+}
+
 
 .gallery-card:hover img {
   transform: scale(1.06);
