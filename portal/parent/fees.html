@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fees &amp; Payments · Family Portal · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Family Portal</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Parent navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Fee Statement &amp; Payments</h1>
+          <span>Term breakdown &amp; receipt records</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Parent navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <section>
+          <div class="child-switch" id="child-switch"></div>
+        </section>
+
+        <!-- Annual Summary Card -->
+        <section class="fee-summary-card">
+          <div class="fee-summary-card__label">Academic Year 2026–27 Fee Dues</div>
+          <div class="fee-summary-card__amount" id="summary-due-amount">₹4,500 Due</div>
+          <div class="fee-summary-card__bar">
+            <div class="fee-summary-card__bar-fill" id="summary-bar-fill" style="width: 75%;"></div>
+          </div>
+          <div class="fee-summary-card__row">
+            <span>Paid: <strong id="summary-paid-amount">₹13,500</strong></span>
+            <span>Total Annual Fee: <strong id="summary-total-amount">₹18,000</strong></span>
+          </div>
+        </section>
+
+        <!-- Term Schedule Panel -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Term Installment Schedule</h2>
+              <p id="fees-child-name">Installment status</p>
+            </div>
+            <button class="btn btn--gold btn--sm" data-stub-action="Online payment gateway integration in Phase 2">
+              <span class="material-symbols-rounded">credit_card</span> Pay Outstanding Fee
+            </button>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr><th>Term</th><th>Period</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Receipt No.</th></tr>
+              </thead>
+              <tbody id="terms-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Annual Fee Breakdown Panel -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Annual Fee Head Structure</h2>
+              <p>Standard breakdown for Class IX</p>
+            </div>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr><th>Fee Component</th><th>Amount</th></tr>
+              </thead>
+              <tbody id="breakdown-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "parent", page: "fees", roleLabel: "Parent" });
+
+    function render() {
+      if (!session) return;
+      const activeId = session.activeStudentId;
+      const student = PortalShared.getActiveStudent(session);
+      document.getElementById("fees-child-name").textContent = student ? `${student.name} (${student.id})` : activeId;
+
+      // Child Switcher
+      const switchEl = document.getElementById("child-switch");
+      switchEl.innerHTML = session.studentIds.map(id => {
+        const s = (PORTAL_DATA.students || []).find(x => x.id === id);
+        const name = s ? s.name : id;
+        const grade = s ? s.grade : "";
+        return `<button class="child-chip${id === activeId ? ' is-active' : ''}" onclick="PortalAuth.setActiveStudent('${id}'); location.reload();">
+          <span class="material-symbols-rounded" style="font-size:16px;">face</span> ${name} · ${grade}
+        </button>`;
+      }).join("");
+
+      const detail = PORTAL_DATA.feesDetailByStudent[activeId] || {
+        totalAnnualFees: 18000, paidAmount: 18000, dueAmount: 0,
+        terms: [], breakdown: []
+      };
+
+      // Summary Card updates
+      document.getElementById("summary-due-amount").textContent = detail.dueAmount > 0 ? PortalShared.inr(detail.dueAmount) + " Due" : "All Fees Paid 🎉";
+      document.getElementById("summary-paid-amount").textContent = PortalShared.inr(detail.paidAmount);
+      document.getElementById("summary-total-amount").textContent = PortalShared.inr(detail.totalAnnualFees);
+      const paidPct = Math.round((detail.paidAmount / detail.totalAnnualFees) * 100);
+      document.getElementById("summary-bar-fill").style.width = paidPct + "%";
+
+      // Terms Table
+      const termsBody = document.getElementById("terms-table-body");
+      if (detail.terms && detail.terms.length) {
+        termsBody.innerHTML = detail.terms.map(t => {
+          const statusStamp = t.status === "paid"
+            ? `<span class="stamp stamp--positive">Paid</span>`
+            : (t.status === "pending" ? `<span class="stamp stamp--pending">Pending</span>` : `<span class="stamp">Upcoming</span>`);
+
+          return `<tr>
+            <td class="register-table__name">${t.term}</td>
+            <td class="register-table__meta">${t.period}</td>
+            <td><strong>${PortalShared.inr(t.amount)}</strong></td>
+            <td>${PortalShared.fmtShort(t.dueDate)}</td>
+            <td>${statusStamp}</td>
+            <td class="register-table__meta">${t.receiptNo || '—'}</td>
+          </tr>`;
+        }).join("");
+      } else {
+        termsBody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><span class="material-symbols-rounded">task_alt</span><p>No fee terms recorded.</p></div></td></tr>`;
+      }
+
+      // Breakdown Table
+      const breakdownBody = document.getElementById("breakdown-table-body");
+      if (detail.breakdown && detail.breakdown.length) {
+        breakdownBody.innerHTML = detail.breakdown.map(b => `
+          <tr>
+            <td class="register-table__name">${b.head}</td>
+            <td><strong>${PortalShared.inr(b.amount)}</strong></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

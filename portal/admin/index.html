@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role">Admin</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" aria-label="Admin navigation">
+        <a class="app-nav__link is-active" href="/portal/admin/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">dashboard</span> Overview
+        </a>
+        <a class="app-nav__link" href="/portal/admin/students.html">
+          <span class="material-symbols-rounded" aria-hidden="true">groups</span> Students
+        </a>
+        <a class="app-nav__link" href="/portal/admin/attendance.html">
+          <span class="material-symbols-rounded" aria-hidden="true">event_available</span> Attendance
+        </a>
+        <a class="app-nav__link" href="/portal/admin/fees.html">
+          <span class="material-symbols-rounded" aria-hidden="true">payments</span> Fees
+        </a>
+        <a class="app-nav__link" href="/portal/admin/circulars.html">
+          <span class="material-symbols-rounded" aria-hidden="true">campaign</span> Circulars
+        </a>
+      </nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Admin Dashboard</h1>
+          <span>Phase 1 — student records, attendance &amp; fees at a glance</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" aria-label="Admin navigation (mobile)">
+        <a class="is-active" href="/portal/admin/index.html">Overview</a>
+        <a href="/portal/admin/students.html">Students</a>
+        <a href="/portal/admin/attendance.html">Attendance</a>
+        <a href="/portal/admin/fees.html">Fees</a>
+        <a href="/portal/admin/circulars.html">Circulars</a>
+      </nav>
+
+      <main class="app-main">
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">groups</span> Total students</span>
+            <div class="kpi-card__value" id="kpi-total-students">–</div>
+            <span class="kpi-card__delta"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span> LKG–X, all sections</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">event_available</span> Present today</span>
+            <div class="kpi-card__value" id="kpi-present-today">–</div>
+            <span class="kpi-card__delta" id="kpi-present-pct"></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">payments</span> Fees collected</span>
+            <div class="kpi-card__value" id="kpi-fees-pct">–</div>
+            <span class="kpi-card__delta">of this term's total dues</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">mail</span> Pending enquiries</span>
+            <div class="kpi-card__value" id="kpi-enquiries">–</div>
+            <span class="kpi-card__delta is-down"><span class="material-symbols-rounded" aria-hidden="true">priority_high</span> Awaiting a callback</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Quick actions</h2>
+              <p>Front-office tasks — prototype preview</p>
+            </div>
+          </div>
+          <div class="panel__body">
+            <div class="quick-actions">
+              <button class="btn btn--primary" data-stub-action="Add Student — coming in the next build phase">
+                <span class="material-symbols-rounded" aria-hidden="true">person_add</span> Add Student
+              </button>
+              <button class="btn btn--outline" data-stub-action="Attendance marking — coming in the next build phase">
+                <span class="material-symbols-rounded" aria-hidden="true">checklist</span> Mark Attendance
+              </button>
+              <button class="btn btn--outline" data-stub-action="Circular publishing — coming in the next build phase">
+                <span class="material-symbols-rounded" aria-hidden="true">campaign</span> Publish Circular
+              </button>
+              <button class="btn btn--outline" data-stub-action="Fee payment recording — coming in the next build phase">
+                <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span> Record Fee Payment
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Student register</h2>
+              <p>Most recently updated records</p>
+            </div>
+            <button class="btn btn--ghost btn--sm" data-stub-action="Full student list — coming in the next build phase">
+              View all <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr><th>Student</th><th>Grade</th><th>Attendance</th><th>Fee status</th><th></th></tr>
+              </thead>
+              <tbody id="student-register-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script>
+    const session = PortalAuth.requireRole("admin");
+    if (session) {
+      PortalUI.fillTopbarUser(session, "Admin");
+
+      const kpis = PORTAL_DATA.adminKpis;
+      document.getElementById("kpi-total-students").textContent = kpis.totalStudents;
+      document.getElementById("kpi-present-today").textContent = kpis.presentToday;
+      document.getElementById("kpi-present-pct").textContent =
+        Math.round((kpis.presentToday / kpis.totalStudents) * 100) + "% attendance today";
+      document.getElementById("kpi-fees-pct").textContent = kpis.feesCollectedPct + "%";
+      document.getElementById("kpi-enquiries").textContent = kpis.pendingEnquiries;
+
+      const statusLabel = { paid: "Paid", pending: "Pending", overdue: "Overdue" };
+      const statusClass = { paid: "stamp--positive", pending: "stamp--pending", overdue: "stamp--negative" };
+
+      const tbody = document.getElementById("student-register-body");
+      PORTAL_DATA.students.forEach((student) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="register-table__name">${student.name}</span><br><span class="register-table__meta">${student.id}</span></td>
+          <td>${student.grade}</td>
+          <td>${student.attendance}%</td>
+          <td><span class="stamp ${statusClass[student.feeStatus]}">${statusLabel[student.feeStatus]}</span></td>
+          <td><button class="btn btn--ghost btn--sm" data-stub-action="Student profile — coming in the next build phase"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      PortalUI.wireStubActions();
+      PortalUI.wireLogoutButtons();
+    }
+  </script>
+</body>
+</html>

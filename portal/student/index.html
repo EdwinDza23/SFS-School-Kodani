@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+  <style>
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role">Student Portal</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" aria-label="Student navigation">
+        <a class="app-nav__link is-active" href="/portal/student/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">dashboard</span> Overview
+        </a>
+        <a class="app-nav__link" href="/portal/student/timetable.html">
+          <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span> Timetable
+        </a>
+        <a class="app-nav__link" href="/portal/student/homework.html">
+          <span class="material-symbols-rounded" aria-hidden="true">menu_book</span> Homework
+        </a>
+        <a class="app-nav__link" href="/portal/student/results.html">
+          <span class="material-symbols-rounded" aria-hidden="true">military_tech</span> Results
+        </a>
+      </nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Hi<span id="student-name-inline"></span> 👋</h1>
+          <span>Here's your day at S.F.S Kodani</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" aria-label="Student navigation (mobile)">
+        <a class="is-active" href="/portal/student/index.html">Overview</a>
+        <a href="/portal/student/timetable.html">Timetable</a>
+        <a href="/portal/student/homework.html">Homework</a>
+        <a href="/portal/student/results.html">Results</a>
+      </nav>
+
+      <main class="app-main">
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">event_available</span> Attendance this month</span>
+            <div class="kpi-card__value" id="kpi-attendance">–</div>
+            <span class="kpi-card__delta" id="kpi-attendance-days"></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span> Homework due</span>
+            <div class="kpi-card__value" id="kpi-homework-count">–</div>
+            <span class="kpi-card__delta">before tomorrow</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">military_tech</span> Last test average</span>
+            <div class="kpi-card__value" id="kpi-avg">–</div>
+            <span class="kpi-card__delta">Unit Test 1</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded" aria-hidden="true">calendar_month</span> Periods today</span>
+            <div class="kpi-card__value" id="kpi-periods">–</div>
+            <span class="kpi-card__delta">See full timetable</span>
+          </div>
+        </section>
+
+        <section class="two-col">
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h2>Today's timetable</h2>
+                <p>Period by period</p>
+              </div>
+            </div>
+            <div class="register-table-wrap">
+              <table class="register-table" id="timetable-table">
+                <thead><tr><th>Period</th><th>Time</th><th>Subject</th></tr></thead>
+                <tbody id="timetable-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div>
+                <h2>Homework due</h2>
+                <p>Across all subjects</p>
+              </div>
+            </div>
+            <div class="panel__body" id="homework-list"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Recent results</h2>
+              <p>Unit Test 1</p>
+            </div>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script>
+    const session = PortalAuth.requireRole("student");
+
+    if (session) {
+      const activeId = session.activeStudentId;
+      PortalUI.fillTopbarUser(session, "Student");
+      document.getElementById("student-name-inline").textContent = ", " + session.name.split(" ")[0];
+
+      const attendance = PORTAL_DATA.attendanceByStudent[activeId];
+      if (attendance) {
+        document.getElementById("kpi-attendance").textContent = attendance.thisMonthPct + "%";
+        document.getElementById("kpi-attendance-days").textContent =
+          attendance.presentDays + " of " + attendance.totalDays + " days present";
+      }
+
+      const homework = PORTAL_DATA.homeworkByStudent[activeId] || [];
+      document.getElementById("kpi-homework-count").textContent = homework.length;
+      document.getElementById("homework-list").innerHTML = homework.length
+        ? homework.map((hw) => `
+          <div class="list-row">
+            <div class="list-row__icon"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span></div>
+            <div class="list-row__body">
+              <div class="list-row__title">${hw.subject}</div>
+              <div class="list-row__meta">${hw.detail}</div>
+            </div>
+            <span class="list-row__date">${hw.due}</span>
+          </div>`).join("")
+        : `<div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">task_alt</span><p>No homework pending.</p></div>`;
+
+      const timetable = PORTAL_DATA.timetableByStudent[activeId] || [];
+      document.getElementById("kpi-periods").textContent = timetable.length;
+      document.getElementById("timetable-body").innerHTML = timetable.length
+        ? timetable.map((t) => `<tr><td>${t.period}</td><td>${t.time}</td><td class="register-table__name">${t.subject}</td></tr>`).join("")
+        : `<tr><td colspan="3"><div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">event_busy</span><p>No timetable published yet.</p></div></td></tr>`;
+
+      const results = PORTAL_DATA.resultsByStudent[activeId] || [];
+      if (results.length) {
+        const total = results.reduce((sum, r) => sum + parseInt(r.marks.split("/")[0], 10), 0);
+        const outOf = results.reduce((sum, r) => sum + parseInt(r.marks.split("/")[1], 10), 0);
+        document.getElementById("kpi-avg").textContent = Math.round((total / outOf) * 100) + "%";
+      }
+      document.getElementById("results-body").innerHTML = results.length
+        ? results.map((r) => `<tr><td class="register-table__name">${r.subject}</td><td>${r.marks}</td><td><span class="stamp stamp--positive">${r.grade}</span></td></tr>`).join("")
+        : `<tr><td colspan="3"><div class="empty-state"><span class="material-symbols-rounded" aria-hidden="true">military_tech</span><p>No results published yet.</p></div></td></tr>`;
+
+      PortalUI.wireStubActions();
+      PortalUI.wireLogoutButtons();
+    }
+  </script>
+</body>
+</html>

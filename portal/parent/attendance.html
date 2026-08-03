@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Record · Family Portal · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Family Portal</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Parent navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Attendance Register</h1>
+          <span>Monthly record &amp; breakdown</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Parent navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <section>
+          <div class="child-switch" id="child-switch"></div>
+        </section>
+
+        <!-- Attendance Stat Card -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>July 2026 Attendance Summary</h2>
+              <p id="att-child-name">Student attendance performance</p>
+            </div>
+          </div>
+          <div class="panel__body">
+            <div class="att-stat-wrap">
+              <div class="att-ring-wrap">
+                <svg class="att-ring" width="100" height="100" viewBox="0 0 100 100">
+                  <circle class="att-ring__track" cx="50" cy="50" r="40"></circle>
+                  <circle class="att-ring__fill att-ring__fill--positive" id="att-ring-fill" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="30"></circle>
+                </svg>
+                <div class="att-ring-text">
+                  <span class="att-ring-pct" id="att-pct-val">88%</span>
+                  <span class="att-ring-label">Overall</span>
+                </div>
+              </div>
+
+              <div class="att-stats-list">
+                <div class="att-stat-row">
+                  <span class="att-stat-row__label">Total Working Days</span>
+                  <span class="att-stat-row__value" id="att-working-days">25</span>
+                </div>
+                <div class="att-stat-row">
+                  <span class="att-stat-row__label">Days Present</span>
+                  <span class="att-stat-row__value att-stat-row__value--positive" id="att-present-days">22</span>
+                </div>
+                <div class="att-stat-row">
+                  <span class="att-stat-row__label">Days Absent</span>
+                  <span class="att-stat-row__value att-stat-row__value--negative" id="att-absent-days">3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Calendar Heatmap Panel -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Monthly Calendar Log</h2>
+              <p>Daily breakdown for July 2026</p>
+            </div>
+          </div>
+          <div class="panel__body">
+            <div class="cal-legend">
+              <div class="cal-legend__item"><span class="cal-legend__dot cal-legend__dot--present"></span> Present</div>
+              <div class="cal-legend__item"><span class="cal-legend__dot cal-legend__dot--absent"></span> Absent</div>
+              <div class="cal-legend__item"><span class="cal-legend__dot cal-legend__dot--holiday"></span> Weekend / Holiday</div>
+            </div>
+
+            <div class="cal-wrap">
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "parent", page: "attendance", roleLabel: "Parent" });
+
+    function render() {
+      if (!session) return;
+      const activeId = session.activeStudentId;
+      const student = PortalShared.getActiveStudent(session);
+      document.getElementById("att-child-name").textContent = student ? `${student.name} · ${student.grade}` : activeId;
+
+      // Child Switcher
+      const switchEl = document.getElementById("child-switch");
+      switchEl.innerHTML = session.studentIds.map(id => {
+        const s = (PORTAL_DATA.students || []).find(x => x.id === id);
+        const name = s ? s.name : id;
+        const grade = s ? s.grade : "";
+        return `<button class="child-chip${id === activeId ? ' is-active' : ''}" onclick="PortalAuth.setActiveStudent('${id}'); location.reload();">
+          <span class="material-symbols-rounded" style="font-size:16px;">face</span> ${name} · ${grade}
+        </button>`;
+      }).join("");
+
+      // Attendance Summary
+      const attData = PORTAL_DATA.attendanceCalendarByStudent[activeId] || {
+        month: "July", year: 2026, presentDays: 22, absentDays: 3, workingDays: 25,
+        records: []
+      };
+
+      const pct = Math.round((attData.presentDays / attData.workingDays) * 100);
+      document.getElementById("att-pct-val").textContent = pct + "%";
+      document.getElementById("att-present-days").textContent = attData.presentDays;
+      document.getElementById("att-absent-days").textContent = attData.absentDays;
+      document.getElementById("att-working-days").textContent = attData.workingDays;
+
+      // Ring SVG offset calculation (251.2 total stroke-dasharray)
+      const offset = 251.2 - (251.2 * pct) / 100;
+      const ringFill = document.getElementById("att-ring-fill");
+      ringFill.style.strokeDashoffset = offset;
+      if (pct < 75) ringFill.className = "att-ring__fill att-ring__fill--negative";
+
+      // Render Calendar
+      const calGrid = document.getElementById("cal-grid");
+      const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      let html = daysOfWeek.map(d => `<div class="cal-head-cell">${d}</div>`).join("");
+
+      // July 1 2026 starts on Wednesday (index 3)
+      const firstDayOffset = 3;
+      for (let i = 0; i < firstDayOffset; i++) {
+        html += `<div class="cal-day cal-day--empty"></div>`;
+      }
+
+      const recMap = {};
+      (attData.records || []).forEach(r => {
+        const dayNum = parseInt(r.date.split("-")[2], 10);
+        recMap[dayNum] = r.status;
+      });
+
+      for (let day = 1; day <= 31; day++) {
+        const status = recMap[day] || (day % 7 === 4 || day % 7 === 5 ? "holiday" : "present");
+        const title = `July ${day}, 2026: ${status.toUpperCase()}`;
+        html += `<div class="cal-day cal-day--${status}" title="${title}">${day}</div>`;
+      }
+
+      calGrid.innerHTML = html;
+    }
+
+    render();
+  </script>
+</body>
+</html>

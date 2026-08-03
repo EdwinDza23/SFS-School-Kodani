@@ -3,62 +3,490 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Family Portal Login &middot; S.F.S Kodani</title>
+  <title>Family &amp; Staff Portal Login · S.F.S School Kodani</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
-  <meta name="theme-color" content="#122E24">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
 
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/portal.css">
+  <link rel="stylesheet" href="/assets/css/login.css">
 </head>
 <body>
-  <div class="portal-shell">
-    <header class="portal-topbar">
-      <div class="container">
-        <a class="brand" href="/portal/login.html">
-          <img src="/assets/images/sfs-logo.png" alt="S.F.S School Kodani Logo" class="brand__logo">
-          <span class="brand__text">
-            <span class="brand__name">Family Portal</span>
-          </span>
-        </a>
-        <a href="/index.html">&larr; Back to main site</a>
+  <div class="login-page">
+    <div class="login-wrap">
+      <div class="login-brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S School Kodani Logo" class="login-brand__logo">
+        <span class="login-brand__text">
+          <span class="login-brand__name">S.F.S School Kodani</span>
+          <span class="login-brand__sub">Family &amp; Staff Portal</span>
+        </span>
       </div>
-    </header>
 
-    <main class="portal-main">
-      <div class="container">
-        <div class="portal-card" data-reveal="scale">
-          <div style="text-align: center; margin-bottom: 1rem;">
-            <img src="/assets/images/sfs-logo.png" alt="S.F.S School Kodani Logo" style="width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(18, 46, 36, 0.15));">
+      <div class="login-card">
+        <h1>Log in to your account</h1>
+        <p id="login-subtext">One login for the whole family — switch between children after you sign in.</p>
+
+        <p class="login-status" id="login-status" role="alert" aria-live="polite">
+          <span class="material-symbols-rounded" aria-hidden="true">error</span>
+          <span id="login-status-text"></span>
+        </p>
+
+        <!-- Primary Form (Parent & Student) -->
+        <form id="family-login-form" novalidate>
+          <div class="role-toggle" role="radiogroup" aria-label="Account Type Selector">
+            <input type="radio" name="family-role" id="role-parent" value="parent" checked>
+            <label for="role-parent">
+              <span class="material-symbols-rounded" aria-hidden="true">family_restroom</span>
+              Parent
+            </label>
+            <input type="radio" name="family-role" id="role-student" value="student">
+            <label for="role-student">
+              <span class="material-symbols-rounded" aria-hidden="true">school</span>
+              Student
+            </label>
           </div>
-          <h1 class="visually-hidden">Family Portal Login</h1>
-          <span class="eyebrow">Family Portal</span>
-          <h2>Log in to your account</h2>
-          <p class="text-muted">
-            Real authentication is a Phase 2 build (backend required). This is a
-            static placeholder so the navigation and visual shell are already in
-            place.
-          </p>
 
-          <form>
-            <div class="form-field">
-              <label for="login-id">Registered phone or email</label>
-              <input type="text" id="login-id" name="login_id" disabled />
+          <!-- Identifier Field -->
+          <div class="field">
+            <label for="family-identifier" id="family-identifier-label">Mobile Number or Email</label>
+            <input type="text" id="family-identifier" name="identifier" autocomplete="username" required aria-describedby="family-identifier-help">
+            <p class="field-help" id="family-identifier-help">Use the mobile number or email registered with the school.</p>
+          </div>
+
+          <!-- Password Field with Show/Hide & Caps Lock -->
+          <div class="field">
+            <label for="family-password">Password</label>
+            <div class="password-field-wrap">
+              <input type="password" id="family-password" name="password" autocomplete="current-password" required aria-describedby="family-caps-warning">
+              <button type="button" class="password-toggle-btn" id="family-pw-toggle" aria-label="Show password">
+                <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              </button>
             </div>
-            <div class="form-field">
-              <label for="login-pass">Password</label>
-              <input type="password" id="login-pass" name="password" disabled />
+            <p class="field-help field-help--warning" id="family-caps-warning" style="display:none;" aria-live="polite">
+              <span class="material-symbols-rounded" aria-hidden="true">warning</span> Caps Lock is ON
+            </p>
+          </div>
+
+          <!-- Remember Device & Forgot Password Row -->
+          <div class="auth-row-between">
+            <label class="field-checkbox">
+              <input type="checkbox" id="family-remember" checked>
+              <span>Remember this device for 30 days</span>
+            </label>
+            <button type="button" class="auth-link" id="family-forgot-btn">Forgot Password?</button>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--full" id="family-submit-btn" style="margin-top:var(--sp-4);">
+            <span id="family-btn-text">Log In</span>
+          </button>
+        </form>
+
+        <!-- Account Registration Banner -->
+        <div class="register-cta-wrap" id="register-banner">
+          <span>New Parent? </span>
+          <button type="button" class="auth-link" id="create-account-btn"><strong>Create Account</strong></button>
+        </div>
+
+        <!-- Secondary Staff Login Drawer -->
+        <div class="staff-toggle-row">
+          <button type="button" id="staff-toggle-btn" aria-expanded="false" aria-controls="staff-panel">
+            Staff login <span class="material-symbols-rounded" aria-hidden="true" style="font-size:14px; vertical-align: -2px;">expand_more</span>
+          </button>
+        </div>
+
+        <div class="staff-panel" id="staff-panel">
+          <p class="staff-panel__label">
+            <span class="material-symbols-rounded" aria-hidden="true">badge</span>
+            Staff &amp; Admin
+          </p>
+          <form id="staff-login-form" novalidate>
+            <div class="field">
+              <label for="staff-identifier">Employee ID</label>
+              <input type="text" id="staff-identifier" name="identifier" autocomplete="username" placeholder="e.g. EMP001" required aria-describedby="staff-identifier-help">
+              <p class="field-help" id="staff-identifier-help">Use your official employee ID.</p>
             </div>
-            <button type="button" class="btn btn--primary btn--full" disabled>Log In (Phase 2)</button>
+
+            <div class="field">
+              <label for="staff-password">Password</label>
+              <div class="password-field-wrap">
+                <input type="password" id="staff-password" name="password" autocomplete="current-password" required aria-describedby="staff-caps-warning">
+                <button type="button" class="password-toggle-btn" id="staff-pw-toggle" aria-label="Show password">
+                  <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+              <p class="field-help field-help--warning" id="staff-caps-warning" style="display:none;" aria-live="polite">
+                <span class="material-symbols-rounded" aria-hidden="true">warning</span> Caps Lock is ON
+              </p>
+            </div>
+
+            <div class="auth-row-between">
+              <label class="field-checkbox">
+                <input type="checkbox" id="staff-remember" checked>
+                <span>Remember this device</span>
+              </label>
+              <button type="button" class="auth-link" id="staff-forgot-btn">Forgot Password?</button>
+            </div>
+
+            <button type="submit" class="btn btn--outline btn--full" id="staff-submit-btn" style="margin-top:var(--sp-4);">
+              <span id="staff-btn-text">Log In as Staff</span>
+            </button>
           </form>
         </div>
       </div>
-    </main>
+
+      <!-- Quick Demo Access Panel -->
+      <div class="demo-panel">
+        <p class="demo-panel__label">
+          <span class="material-symbols-rounded" aria-hidden="true">science</span>
+          Demo access — for reviewing this prototype
+        </p>
+        <div class="demo-row">
+          <span class="demo-row__role">Parent</span>
+          <span class="demo-row__creds">9876543210 / Parent@123</span>
+          <button type="button" data-fill="parent">Fill</button>
+        </div>
+        <div class="demo-row">
+          <span class="demo-row__role">Student</span>
+          <span class="demo-row__creds">SFS24015 / Student@123</span>
+          <button type="button" data-fill="student">Fill</button>
+        </div>
+        <div class="demo-row">
+          <span class="demo-row__role">Admin</span>
+          <span class="demo-row__creds">ADM001 / Admin@123</span>
+          <button type="button" data-fill="admin">Fill</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="/assets/js/main.js" type="module"></script>
+  <!-- FORGOT PASSWORD MODAL OVERLAY -->
+  <div class="auth-modal" id="forgot-modal" role="dialog" aria-labelledby="forgot-modal-title" aria-modal="true">
+    <div class="auth-modal__dialog">
+      <div class="auth-modal__head">
+        <h2 id="forgot-modal-title">Reset Your Password</h2>
+        <button type="button" class="auth-modal__close" id="forgot-close-btn" aria-label="Close dialog">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="auth-modal__body">
+        <div id="forgot-step-1">
+          <p id="forgot-step-desc">Enter your account identifier to receive a 6-digit OTP code.</p>
+          <div class="field">
+            <label for="forgot-identifier" id="forgot-identifier-label">Mobile Number, Email or Reg No.</label>
+            <input type="text" id="forgot-identifier" required placeholder="Enter your identifier">
+          </div>
+          <button type="button" class="btn btn--primary btn--full" id="forgot-request-btn">Send OTP Code</button>
+        </div>
+
+        <div id="forgot-step-2" style="display:none;">
+          <p>We've sent a 6-digit OTP code to <strong id="otp-dest-text">your contact info</strong>.</p>
+          <div class="field">
+            <label for="otp-input">6-Digit OTP Code</label>
+            <input type="text" id="otp-input" placeholder="e.g. 123456" maxlength="6" style="letter-spacing:4px; font-weight:700; font-size:18px; text-align:center;">
+          </div>
+          <div class="field">
+            <label for="new-pw-input">New Password</label>
+            <input type="password" id="new-pw-input" placeholder="Enter new password">
+          </div>
+          <button type="button" class="btn btn--primary btn--full" id="forgot-reset-btn">Reset Password</button>
+          <div class="otp-timer" id="otp-timer-text">Resend OTP in 30s</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE PARENT ACCOUNT MODAL OVERLAY -->
+  <div class="auth-modal" id="register-modal" role="dialog" aria-labelledby="register-modal-title" aria-modal="true">
+    <div class="auth-modal__dialog">
+      <div class="auth-modal__head">
+        <h2 id="register-modal-title">Create Parent Account</h2>
+        <button type="button" class="auth-modal__close" id="register-close-btn" aria-label="Close dialog">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="auth-modal__body">
+        <div class="info-callout" style="margin-bottom:var(--sp-4);">
+          <span class="material-symbols-rounded">info</span>
+          <span>Student and Staff accounts are created directly by school administration.</span>
+        </div>
+        <form id="register-form">
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" required placeholder="e.g. Edwin Dsouza">
+          </div>
+          <div class="field">
+            <label for="reg-mobile">Registered Mobile Number</label>
+            <input type="tel" id="reg-mobile" required placeholder="e.g. 9876543210">
+          </div>
+          <div class="field">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" placeholder="e.g. parent@example.com">
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" required placeholder="Create password">
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Register Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/portal-auth.js"></script>
+  <script>
+    // Elements
+    const identifierLabel = document.getElementById("family-identifier-label");
+    const identifierInput = document.getElementById("family-identifier");
+    const identifierHelp = document.getElementById("family-identifier-help");
+    const statusBox = document.getElementById("login-status");
+    const statusText = document.getElementById("login-status-text");
+
+    // Caps Lock Detectors
+    function attachCapsLockListener(inputId, warningId) {
+      const input = document.getElementById(inputId);
+      const warning = document.getElementById(warningId);
+      if (!input || !warning) return;
+
+      input.addEventListener("keydown", (e) => {
+        if (e.getModifierState && e.getModifierState("CapsLock")) {
+          warning.style.display = "flex";
+        } else {
+          warning.style.display = "none";
+        }
+      });
+      input.addEventListener("blur", () => { warning.style.display = "none"; });
+    }
+    attachCapsLockListener("family-password", "family-caps-warning");
+    attachCapsLockListener("staff-password", "staff-caps-warning");
+
+    // Show/Hide Password Toggle
+    function attachPasswordToggle(inputId, toggleBtnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(toggleBtnId);
+      if (!input || !btn) return;
+
+      btn.addEventListener("click", () => {
+        const isPw = input.type === "password";
+        input.type = isPw ? "text" : "password";
+        btn.setAttribute("aria-label", isPw ? "Hide password" : "Show password");
+        btn.querySelector(".material-symbols-rounded").textContent = isPw ? "visibility_off" : "visibility";
+      });
+    }
+    attachPasswordToggle("family-password", "family-pw-toggle");
+    attachPasswordToggle("staff-password", "staff-pw-toggle");
+
+    // Dynamic Role Labels based on selected role
+    function currentFamilyRole() {
+      const checked = document.querySelector('input[name="family-role"]:checked');
+      return checked ? checked.value : "parent";
+    }
+
+    function updateIdentifierSchema(roleKey) {
+      const cfg = PortalAuth.ROLE_CONFIG[roleKey] || PortalAuth.ROLE_CONFIG.parent;
+      identifierLabel.textContent = cfg.identifierLabel;
+      identifierInput.placeholder = cfg.placeholder;
+      identifierHelp.textContent = cfg.helperText;
+    }
+
+    document.querySelectorAll('input[name="family-role"]').forEach((input) => {
+      input.addEventListener("change", () => updateIdentifierSchema(currentFamilyRole()));
+    });
+    updateIdentifierSchema("parent");
+
+    // Smart Identifier Auto-Resolver
+    identifierInput.addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      const resolved = PortalAuth.resolveIdentifierRole(val);
+      if (resolved && resolved.role && (resolved.role === "parent" || resolved.role === "student")) {
+        const radio = document.getElementById("role-" + resolved.role);
+        if (radio && !radio.checked) {
+          radio.checked = true;
+          updateIdentifierSchema(resolved.role);
+        }
+      }
+    });
+
+    // Error Box Handlers
+    function showError(message) {
+      statusText.textContent = message;
+      statusBox.classList.add("is-visible");
+    }
+    function hideError() {
+      statusBox.classList.remove("is-visible");
+    }
+
+    // Attempt Login Procedure
+    function attemptLogin(role, identifier, password, rememberDevice, submitBtnId, btnTextId) {
+      hideError();
+      const submitBtn = document.getElementById(submitBtnId);
+      const btnText = document.getElementById(btnTextId);
+
+      // Loading state
+      submitBtn.disabled = true;
+      submitBtn.setAttribute("aria-busy", "true");
+      btnText.innerHTML = `<span class="btn-spinner"></span> Signing you in...`;
+
+      setTimeout(() => {
+        const result = PortalAuth.login(role, identifier, password, rememberDevice);
+        if (!result.ok) {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute("aria-busy");
+          btnText.textContent = role === "admin" || role === "staff" ? "Log In as Staff" : "Log In";
+          showError(result.error);
+          return;
+        }
+
+        // Success -> Redirect
+        window.location.href = result.redirect;
+      }, 500);
+    }
+
+    // Form Submissions
+    document.getElementById("family-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const role = currentFamilyRole();
+      const identifier = document.getElementById("family-identifier").value;
+      const password = document.getElementById("family-password").value;
+      const remember = document.getElementById("family-remember").checked;
+      attemptLogin(role, identifier, password, remember, "family-submit-btn", "family-btn-text");
+    });
+
+    document.getElementById("staff-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById("staff-identifier").value;
+      const password = document.getElementById("staff-password").value;
+      const remember = document.getElementById("staff-remember").checked;
+      attemptLogin("admin", identifier, password, remember, "staff-submit-btn", "staff-btn-text");
+    });
+
+    // Staff Drawer Toggle
+    const staffToggleBtn = document.getElementById("staff-toggle-btn");
+    const staffPanel = document.getElementById("staff-panel");
+    staffToggleBtn.addEventListener("click", () => {
+      const isOpen = staffPanel.classList.toggle("is-open");
+      staffToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    // Demo Fill Buttons
+    document.querySelectorAll("[data-fill]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const role = btn.dataset.fill;
+        const account = PortalAuth.EXAMPLE_ACCOUNTS[role];
+        if (role === "admin") {
+          staffPanel.classList.add("is-open");
+          document.getElementById("staff-identifier").value = account.identifier;
+          document.getElementById("staff-password").value = account.password;
+        } else {
+          document.getElementById(role === "parent" ? "role-parent" : "role-student").checked = true;
+          updateIdentifierSchema(role);
+          document.getElementById("family-identifier").value = account.identifier;
+          document.getElementById("family-password").value = account.password;
+        }
+      });
+    });
+
+    // FORGOT PASSWORD MODAL LOGIC
+    const forgotModal = document.getElementById("forgot-modal");
+    function openForgotModal() {
+      forgotModal.classList.add("is-open");
+      document.getElementById("forgot-step-1").style.display = "block";
+      document.getElementById("forgot-step-2").style.display = "none";
+    }
+    function closeForgotModal() {
+      forgotModal.classList.remove("is-open");
+    }
+
+    document.getElementById("family-forgot-btn").addEventListener("click", openForgotModal);
+    document.getElementById("staff-forgot-btn").addEventListener("click", openForgotModal);
+    document.getElementById("forgot-close-btn").addEventListener("click", closeForgotModal);
+
+    let otpTimerInterval = null;
+    document.getElementById("forgot-request-btn").addEventListener("click", () => {
+      const idVal = document.getElementById("forgot-identifier").value.trim();
+      if (!idVal) return;
+
+      const res = PortalAuth.requestPasswordReset("parent", idVal);
+      if (!res.ok) {
+        alert(res.error);
+        return;
+      }
+
+      document.getElementById("forgot-step-1").style.display = "none";
+      document.getElementById("forgot-step-2").style.display = "block";
+      document.getElementById("otp-dest-text").textContent = res.destination;
+
+      // 30s Countdown
+      let countdown = 30;
+      const timerText = document.getElementById("otp-timer-text");
+      timerText.textContent = `Resend OTP in ${countdown}s`;
+      clearInterval(otpTimerInterval);
+      otpTimerInterval = setInterval(() => {
+        countdown--;
+        if (countdown <= 0) {
+          clearInterval(otpTimerInterval);
+          timerText.innerHTML = `<button type="button" class="auth-link" onclick="document.getElementById('forgot-request-btn').click();">Resend OTP Code</button>`;
+        } else {
+          timerText.textContent = `Resend OTP in ${countdown}s`;
+        }
+      }, 1000);
+    });
+
+    document.getElementById("forgot-reset-btn").addEventListener("click", () => {
+      const idVal = document.getElementById("forgot-identifier").value.trim();
+      const otp = document.getElementById("otp-input").value.trim();
+      const newPw = document.getElementById("new-pw-input").value;
+
+      const res = PortalAuth.verifyOtpAndReset(idVal, otp, newPw);
+      if (!res.ok) {
+        alert(res.error);
+        return;
+      }
+
+      alert("Password reset successfully! You can now log in with your new password.");
+      closeForgotModal();
+    });
+
+    // PARENT REGISTRATION MODAL LOGIC
+    const registerModal = document.getElementById("register-modal");
+    document.getElementById("create-account-btn").addEventListener("click", () => {
+      registerModal.classList.add("is-open");
+    });
+    document.getElementById("register-close-btn").addEventListener("click", () => {
+      registerModal.classList.remove("is-open");
+    });
+
+    document.getElementById("register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value;
+      const mobile = document.getElementById("reg-mobile").value;
+      const email = document.getElementById("reg-email").value;
+      const pw = document.getElementById("reg-password").value;
+
+      const res = PortalAuth.registerParent(name, mobile, email, pw);
+      if (!res.ok) {
+        alert(res.error);
+        return;
+      }
+
+      alert("Parent account created successfully! Please log in.");
+      registerModal.classList.remove("is-open");
+      document.getElementById("role-parent").checked = true;
+      updateIdentifierSchema("parent");
+      document.getElementById("family-identifier").value = mobile;
+      document.getElementById("family-password").value = pw;
+    });
+
+    // Close modals on Escape key
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeForgotModal();
+        registerModal.classList.remove("is-open");
+      }
+    });
+  </script>
 </body>
 </html>

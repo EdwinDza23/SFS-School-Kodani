@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publish Circulars · Admin · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Admin</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Admin navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Circulars &amp; Announcement Center</h1>
+          <span>Publish &amp; manage parent notices</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Admin navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <div class="two-col">
+          <!-- Compose Form Panel -->
+          <section class="panel">
+            <div class="panel__head">
+              <div>
+                <h2>Compose New Circular</h2>
+                <p>Will be broadcasted to Family Portal</p>
+              </div>
+            </div>
+            <div class="panel__body">
+              <form class="compose-form" id="circular-form">
+                <div class="field">
+                  <label for="circ-title">Circular Title</label>
+                  <input type="text" id="circ-title" required placeholder="e.g. Independence Day Flag Hoisting Program">
+                </div>
+
+                <div class="field">
+                  <label for="circ-category">Category</label>
+                  <select id="circ-category">
+                    <option value="Event">Event</option>
+                    <option value="Academics">Academics</option>
+                    <option value="Notice">Notice</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="circ-body">Message Body</label>
+                  <textarea id="circ-body" required placeholder="Write detailed notice contents here..."></textarea>
+                </div>
+
+                <div class="field" style="flex-direction:row; align-items:center; gap:8px;">
+                  <input type="checkbox" id="circ-pinned" style="width:18px; height:18px;">
+                  <label for="circ-pinned" style="cursor:pointer; margin:0;">Pin to top of Parent Portal</label>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full">
+                  <span class="material-symbols-rounded">campaign</span> Publish Circular Now
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <!-- Published List Panel -->
+          <section class="panel">
+            <div class="panel__head">
+              <div>
+                <h2>Published Circulars</h2>
+                <p>Newest announcements first</p>
+              </div>
+            </div>
+            <div class="panel__body" id="published-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "admin", page: "circulars", roleLabel: "Admin" });
+
+    function render() {
+      const listEl = document.getElementById("published-list");
+      const circulars = PORTAL_DATA.circulars || [];
+
+      if (!circulars.length) {
+        listEl.innerHTML = `<div class="empty-state"><span class="material-symbols-rounded">campaign</span><p>No circulars published yet.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = circulars.map(c => `
+        <div class="circ-card ${c.isPinned ? 'circ-card--pinned' : ''}" id="circ-${c.id}">
+          <div class="circ-card__head" onclick="toggleCirc('${c.id}')">
+            <span class="material-symbols-rounded circ-card__icon">campaign</span>
+            <div class="circ-card__title-wrap">
+              <div class="circ-card__title">${c.title}</div>
+              <div class="circ-card__meta">
+                ${c.isPinned ? `<span class="circ-card__pin">📌 Pinned</span>` : ''}
+                <span>Category: <strong>${c.category}</strong></span>
+                <span>• ${PortalShared.fmtShort(c.date)}</span>
+              </div>
+            </div>
+            <span class="material-symbols-rounded circ-card__chevron">expand_more</span>
+          </div>
+          <div class="circ-card__body">
+            <div class="circ-card__text">${c.body || 'No detail body.'}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCirc(id) {
+      const card = document.getElementById("circ-" + id);
+      if (card) card.classList.toggle("is-open");
+    }
+
+    document.getElementById("circular-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("circ-title").value.trim();
+      const category = document.getElementById("circ-category").value;
+      const body = document.getElementById("circ-body").value.trim();
+      const isPinned = document.getElementById("circ-pinned").checked;
+
+      if (!title || !body) return;
+
+      const newCirc = {
+        id: "circ_" + Date.now(),
+        category,
+        isPinned,
+        date: new Date().toISOString().split("T")[0],
+        publishedBy: "Front Office (Admin)",
+        title,
+        body
+      };
+
+      PORTAL_DATA.circulars.unshift(newCirc);
+      PortalUI.showToast("Circular published successfully!");
+      document.getElementById("circular-form").reset();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

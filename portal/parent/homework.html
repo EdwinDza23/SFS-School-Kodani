@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework Log · Family Portal · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Family Portal</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Parent navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Homework Log</h1>
+          <span>Daily assignments &amp; submission status</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Parent navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <section>
+          <div class="child-switch" id="child-switch"></div>
+        </section>
+
+        <!-- Filter Bar -->
+        <section>
+          <div class="filter-chips" id="status-filters">
+            <button class="filter-chip is-active" data-filter="all">All Assignments</button>
+            <button class="filter-chip" data-filter="pending">Pending</button>
+            <button class="filter-chip" data-filter="done">Completed</button>
+          </div>
+        </section>
+
+        <!-- Homework Cards List -->
+        <section id="hw-list"></section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "parent", page: "homework", roleLabel: "Parent" });
+    let activeFilter = "all";
+
+    function render() {
+      if (!session) return;
+      const activeId = session.activeStudentId;
+
+      // Child Switcher
+      const switchEl = document.getElementById("child-switch");
+      switchEl.innerHTML = session.studentIds.map(id => {
+        const s = (PORTAL_DATA.students || []).find(x => x.id === id);
+        const name = s ? s.name : id;
+        const grade = s ? s.grade : "";
+        return `<button class="child-chip${id === activeId ? ' is-active' : ''}" onclick="PortalAuth.setActiveStudent('${id}'); location.reload();">
+          <span class="material-symbols-rounded" style="font-size:16px;">face</span> ${name} · ${grade}
+        </button>`;
+      }).join("");
+
+      const allHw = PORTAL_DATA.homeworkByStudent[activeId] || [];
+      const listEl = document.getElementById("hw-list");
+
+      const filtered = allHw.filter(h => {
+        if (activeFilter === "pending") return h.status === "pending";
+        if (activeFilter === "done") return h.status === "done";
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-state panel"><span class="material-symbols-rounded">task_alt</span><p>No ${activeFilter !== 'all' ? activeFilter : ''} homework assignments found.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(hw => `
+        <div class="hw-card ${hw.status === 'done' ? 'hw-card--done' : ''}">
+          <div class="hw-card__icon" style="background:${hw.color || '#276B53'};">
+            <span class="material-symbols-rounded">${hw.icon || 'menu_book'}</span>
+          </div>
+          <div class="hw-card__body">
+            <div class="hw-card__subject">${hw.subject}</div>
+            <div class="hw-card__detail">${hw.detail}</div>
+            ${hw.teacherNote ? `<div class="hw-card__note"><span class="material-symbols-rounded" style="font-size:14px;">info</span> <em>Note: ${hw.teacherNote}</em></div>` : ''}
+            <div class="hw-card__meta">
+              <span class="hw-card__due hw-card__due--${hw.status === 'done' ? 'done' : (hw.due === 'Today' ? 'today' : 'upcoming')}">
+                <span class="material-symbols-rounded" style="font-size:14px;">schedule</span> ${hw.due}
+              </span>
+              <span class="register-table__meta">• Assigned: ${PortalShared.fmtShort(hw.assignedOn)}</span>
+            </div>
+          </div>
+          <div class="hw-card__right">
+            <span class="stamp ${hw.status === 'done' ? 'stamp--positive' : 'stamp--pending'}">${hw.status === 'done' ? 'Submitted' : 'Pending'}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll("#status-filters .filter-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#status-filters .filter-chip").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

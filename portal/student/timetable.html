@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Timetable · Student Portal · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Student Portal</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Student navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Weekly Class Timetable</h1>
+          <span>Class IX • Section B</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Student navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <!-- Today's Schedule Card -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Today's Schedule (<span id="today-day-label">Monday</span>)</h2>
+              <p>Period timings &amp; classroom subjects</p>
+            </div>
+          </div>
+          <div class="panel__body" id="today-list"></div>
+        </section>
+
+        <!-- Full Weekly Timetable Grid -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Full Weekly Timetable</h2>
+              <p>Monday through Friday</p>
+            </div>
+          </div>
+          <div class="panel__body">
+            <div class="tt-grid-wrap">
+              <div class="tt-grid" id="tt-weekly-grid"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "student", page: "timetable", roleLabel: "Student" });
+
+    function render() {
+      if (!session) return;
+      const activeId = session.activeStudentId;
+      const todayDay = PortalShared.todayDayName();
+      document.getElementById("today-day-label").textContent = todayDay;
+
+      // Render Today's List
+      const todayListEl = document.getElementById("today-list");
+      const todayPeriods = PORTAL_DATA.timetableByStudent[activeId] || [];
+
+      if (!todayPeriods.length) {
+        todayListEl.innerHTML = `<div class="empty-state"><span class="material-symbols-rounded">event_busy</span><p>No periods scheduled for today.</p></div>`;
+      } else {
+        todayListEl.innerHTML = todayPeriods.map(p => `
+          <div class="tt-list-row">
+            <span class="tt-period-badge">P${p.period}</span>
+            <span class="tt-list-time">${p.time}</span>
+            <span class="tt-list-subject">${p.subject}</span>
+          </div>
+        `).join("");
+      }
+
+      // Render Full Weekly Grid
+      const gridEl = document.getElementById("tt-weekly-grid");
+      const weeklyData = PORTAL_DATA.timetableWeeklyByStudent[activeId] || {
+        periodTimes: [
+          { num: 1, time: "9:00–9:40" },
+          { num: 2, time: "9:40–10:20" },
+          { num: 3, time: "10:20–11:00" },
+          { num: 4, time: "11:15–11:55" },
+          { num: 5, time: "11:55–12:35" },
+          { num: 6, time: "1:15–1:55" },
+          { num: 7, time: "1:55–2:35" }
+        ],
+        schedule: {
+          Monday: ["Mathematics", "Science", "Kannada", "Social Science", "English", "Physical Education", "Art"],
+          Tuesday: ["English", "Mathematics", "Science", "Kannada", "Social Science", "Mathematics", "Library"],
+          Wednesday: ["Science", "English", "Mathematics", "Physical Education", "Kannada", "Social Science", "English"],
+          Thursday: ["Social Science", "Kannada", "English", "Mathematics", "Science", "Kannada", "Moral Science"],
+          Friday: ["Kannada", "Social Science", "Physical Education", "Science", "Mathematics", "English", "Art"]
+        }
+      };
+
+      const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      let html = `<div class="tt-cell tt-cell--head">Time</div>`;
+      days.forEach(d => {
+        const isToday = d === todayDay;
+        html += `<div class="tt-cell tt-cell--head ${isToday ? 'tt-today-head' : ''}">${d}${isToday ? ' (Today)' : ''}</div>`;
+      });
+
+      weeklyData.periodTimes.forEach((pt, pIdx) => {
+        html += `<div class="tt-cell tt-cell--time">P${pt.num}<br><span class="register-table__meta">${pt.time}</span></div>`;
+        days.forEach(d => {
+          const isToday = d === todayDay;
+          const subj = (weeklyData.schedule[d] || [])[pIdx] || "—";
+          html += `<div class="tt-cell tt-cell--subject ${isToday ? 'tt-cell--today' : ''}">${subj}</div>`;
+        });
+
+        // Morning break after period 3
+        if (pIdx === 2) {
+          html += `<div class="tt-cell tt-cell--time">11:00–11:15</div><div class="tt-cell tt-cell--break">☕ Morning Recess</div>`;
+        }
+        // Lunch break after period 5
+        if (pIdx === 4) {
+          html += `<div class="tt-cell tt-cell--time">12:35–1:15</div><div class="tt-cell tt-cell--break">🍱 Lunch Recess</div>`;
+        }
+      });
+
+      gridEl.innerHTML = html;
+    }
+
+    render();
+  </script>
+</body>
+</html>

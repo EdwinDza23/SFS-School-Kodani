@@ -1,0 +1,527 @@
+/* ==========================================================================
+   S.F.S School Kodani — Portal Design System
+   --------------------------------------------------------------------------
+   Same brand as the public site (palm green / marigold gold / warm ivory),
+   translated for a denser, data-heavy product surface. The one signature
+   element here is the "register row" table — attendance/fee tables styled
+   like a paper school register (ledger margin rule + ivory zebra stripes)
+   instead of a generic gray SaaS table.
+
+   NOTE: colours below are placeholders until the real S.F.S logo/brand
+   assets are wired in — everything routes through the variables in the
+   :root block, so a palette swap later is a one-file change.
+   ========================================================================== */
+
+:root {
+  /* ---- Palm green (structure, sidebar, headings) ---- */
+  --ink-900: #0F241C;
+  --ink-800: #16332A;
+  --ink-700: #1F5A45;
+  --ink-600: #276B53;
+  --ink-100: #DCEDE3;
+
+  /* ---- Marigold gold (the one accent — CTAs, focal numbers) ---- */
+  --gold-700: #B9791E;
+  --gold-600: #E8A33D;
+  --gold-100: #FBEBD1;
+
+  /* ---- Status: reused from the same palette family, not generic
+     traffic-light hues, so a register still looks like *this* school ---- */
+  --status-positive: #276B53;   /* present / paid */
+  --status-positive-bg: #E1EFE7;
+  --status-pending: #B9791E;    /* pending / partial */
+  --status-pending-bg: #FBEBD1;
+  --status-negative: #B14A2E;   /* absent / overdue */
+  --status-negative-bg: #F6E1D8;
+
+  /* ---- Neutrals ---- */
+  --canvas: #FBF8F2;
+  --surface: #FFFFFF;
+  --surface-sunk: #F4EFE4;
+  --border: #E6DFCD;
+  --text: #1C2420;
+  --text-muted: #62705E;
+  --text-on-ink: #F4F1E8;
+  --text-on-ink-muted: rgba(244, 241, 232, 0.68);
+
+  /* ---- Type ---- */
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- Spacing (8px rhythm) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(15, 36, 28, 0.04), 0 8px 20px -12px rgba(15, 36, 28, 0.12);
+  --shadow-pop: 0 12px 32px -12px rgba(15, 36, 28, 0.22);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Base                                                                    */
+/* ---------------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; font-family: var(--font-display); color: var(--ink-900); font-weight: 600; }
+p { margin: 0; }
+
+a { color: var(--ink-700); }
+
+:focus-visible {
+  outline: 2.5px solid var(--gold-600);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.material-symbols-rounded {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-size: 20px;
+  line-height: 1;
+  user-select: none;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------- */
+/* App shell — sidebar + topbar                                           */
+/* ---------------------------------------------------------------------- */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  min-height: 100vh;
+}
+
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .app-sidebar { display: none; }
+}
+
+.app-sidebar {
+  background: linear-gradient(180deg, var(--ink-900), var(--ink-800));
+  color: var(--text-on-ink);
+  padding: var(--sp-5) var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.app-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-2);
+}
+
+.app-sidebar__mark {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--gold-600);
+  color: var(--ink-900);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.app-sidebar__brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.app-sidebar__brand-name { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--text-on-ink); }
+.app-sidebar__brand-role { font-size: 11px; color: var(--text-on-ink-muted); letter-spacing: 0.03em; text-transform: uppercase; }
+
+.app-nav { display: flex; flex-direction: column; gap: 2px; }
+
+.app-nav__link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-on-ink-muted);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+.app-nav__link .material-symbols-rounded { font-size: 20px; }
+
+.app-nav__link:hover {
+  background: rgba(244, 241, 232, 0.08);
+  color: var(--text-on-ink);
+}
+
+.app-nav__link.is-active {
+  background: rgba(232, 163, 61, 0.16);
+  color: var(--gold-600);
+}
+
+.app-sidebar__footer {
+  margin-top: auto;
+  border-top: 1px solid rgba(244, 241, 232, 0.12);
+  padding-top: var(--sp-4);
+}
+
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-4) var(--sp-6);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.app-topbar__title h1 { font-size: 20px; }
+.app-topbar__title span { font-size: 12.5px; color: var(--text-muted); }
+
+.app-topbar__user {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.app-topbar__user-meta { text-align: right; line-height: 1.25; }
+.app-topbar__user-meta strong { display: block; font-size: 13.5px; color: var(--ink-900); }
+.app-topbar__user-meta span { font-size: 12px; color: var(--text-muted); }
+
+.app-topbar__avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--ink-100); color: var(--ink-700);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px;
+}
+
+.app-main {
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+/* Mobile top nav fallback (sidebar hidden under 900px) */
+.app-mobile-tabs {
+  display: none;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .app-mobile-tabs { display: flex; }
+}
+
+.app-mobile-tabs a {
+  flex-shrink: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-muted);
+  background: var(--surface-sunk);
+}
+
+.app-mobile-tabs a.is-active {
+  background: var(--ink-700);
+  color: var(--text-on-ink);
+}
+
+/* ---------------------------------------------------------------------- */
+/* KPI cards                                                               */
+/* ---------------------------------------------------------------------- */
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-4);
+}
+
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-card);
+}
+
+.kpi-card__label {
+  display: flex; align-items: center; gap: var(--sp-1);
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--text-muted);
+  margin-bottom: var(--sp-2);
+}
+
+.kpi-card__label .material-symbols-rounded { font-size: 16px; color: var(--ink-600); }
+
+.kpi-card__value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--ink-900);
+  line-height: 1;
+}
+
+.kpi-card__delta {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 12px; font-weight: 600; margin-top: var(--sp-2);
+  color: var(--status-positive);
+}
+
+.kpi-card__delta .material-symbols-rounded { font-size: 14px; }
+.kpi-card__delta.is-down { color: var(--status-negative); }
+
+/* ---------------------------------------------------------------------- */
+/* Panels                                                                  */
+/* ---------------------------------------------------------------------- */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.panel__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel__head h2 { font-size: 15px; }
+.panel__head p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+.panel__body { padding: var(--sp-5); }
+
+/* ---------------------------------------------------------------------- */
+/* Register table — the signature component.                              */
+/* Ivory zebra rows + a ledger-green margin rule, instead of a generic     */
+/* gray-striped SaaS table.                                                */
+/* ---------------------------------------------------------------------- */
+
+.register-table-wrap { overflow-x: auto; }
+
+.register-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.register-table th {
+  text-align: left;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.register-table td {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  position: relative;
+}
+
+.register-table tbody tr:nth-child(odd) td { background: var(--surface-sunk); }
+
+.register-table tbody tr td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--ink-600);
+  opacity: 0.35;
+}
+
+.register-table tbody tr:last-child td { border-bottom: none; }
+
+.register-table__name { font-weight: 600; color: var(--ink-900); }
+.register-table__meta { font-size: 12px; color: var(--text-muted); }
+
+/* Stamp-style status badge — a small, deliberate nod to a register seal */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transform: rotate(-1.2deg);
+}
+
+.stamp::before {
+  content: "";
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+}
+
+.stamp--positive { background: var(--status-positive-bg); color: var(--status-positive); }
+.stamp--pending { background: var(--status-pending-bg); color: var(--status-pending); }
+.stamp--negative { background: var(--status-negative-bg); color: var(--status-negative); }
+
+/* ---------------------------------------------------------------------- */
+/* List rows (homework / circulars)                                       */
+/* ---------------------------------------------------------------------- */
+
+.list-row {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-row:last-child { border-bottom: none; }
+
+.list-row__icon {
+  width: 34px; height: 34px; border-radius: var(--radius-sm);
+  background: var(--ink-100); color: var(--ink-700);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.list-row__body { flex: 1; }
+.list-row__title { font-size: 13.5px; font-weight: 600; color: var(--ink-900); }
+.list-row__meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.list-row__date { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+
+/* ---------------------------------------------------------------------- */
+/* Buttons                                                                 */
+/* ---------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--font-body); font-weight: 600; font-size: 13.5px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), background-color 120ms var(--ease-out);
+}
+
+.btn:active { transform: scale(0.97); }
+.btn .material-symbols-rounded { font-size: 18px; }
+
+.btn--primary { background: var(--ink-700); color: var(--text-on-ink); }
+.btn--primary:hover { background: var(--ink-800); }
+
+.btn--gold { background: var(--gold-600); color: var(--ink-900); }
+.btn--gold:hover { background: var(--gold-700); color: var(--text-on-ink); }
+
+.btn--outline { background: var(--surface); border-color: var(--border); color: var(--ink-900); }
+.btn--outline:hover { border-color: var(--ink-600); }
+
+.btn--ghost { background: transparent; color: var(--text-muted); }
+.btn--ghost:hover { background: var(--surface-sunk); color: var(--ink-900); }
+
+.btn--full { width: 100%; }
+.btn--sm { padding: 6px 12px; font-size: 12.5px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.quick-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+
+/* ---------------------------------------------------------------------- */
+/* Forms (login)                                                          */
+/* ---------------------------------------------------------------------- */
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--sp-4); text-align: left; }
+.field label { font-size: 12.5px; font-weight: 700; color: var(--ink-900); }
+
+.field input {
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.field input:focus { border-color: var(--ink-600); outline: none; }
+
+.field-error {
+  font-size: 12px; color: var(--status-negative); margin-top: 4px; display: none;
+}
+.field-error.is-visible { display: block; }
+
+/* ---------------------------------------------------------------------- */
+/* Toast (for stubbed quick-action clicks)                                */
+/* ---------------------------------------------------------------------- */
+
+.toast {
+  position: fixed;
+  bottom: var(--sp-5); left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--ink-900);
+  color: var(--text-on-ink);
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  z-index: 999;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Empty state                                                             */
+/* ---------------------------------------------------------------------- */
+
+.empty-state {
+  text-align: center;
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--text-muted);
+}
+
+.empty-state .material-symbols-rounded {
+  font-size: 32px;
+  color: var(--ink-600);
+  margin-bottom: var(--sp-2);
+}

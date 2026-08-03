@@ -1,0 +1,179 @@
+/* ==========================================================================
+   Login gateway — Pattern B (Family & Student primary, Staff subordinate)
+   ========================================================================== */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-5);
+  background:
+    radial-gradient(900px 480px at 85% -10%, var(--ink-100) 0%, transparent 60%),
+    var(--canvas);
+}
+
+.login-wrap {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  justify-content: center;
+  margin-bottom: var(--sp-2);
+}
+
+.login-brand__mark {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--ink-700);
+  color: var(--text-on-ink);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 14px;
+}
+
+.login-brand__text { text-align: left; line-height: 1.2; }
+.login-brand__name { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink-900); }
+.login-brand__sub { font-size: 11.5px; color: var(--text-muted); }
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-pop);
+}
+
+.login-card h1 { font-size: 20px; margin-bottom: 4px; }
+.login-card > p { font-size: 13px; color: var(--text-muted); margin-bottom: var(--sp-5); }
+
+/* Segmented Parent/Student toggle */
+.role-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface-sunk);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: var(--sp-5);
+}
+
+.role-toggle input { display: none; }
+
+.role-toggle label {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 0;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+.role-toggle label .material-symbols-rounded { font-size: 17px; }
+
+.role-toggle input:checked + label {
+  background: var(--surface);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-card);
+}
+
+.login-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--status-negative);
+  background: var(--status-negative-bg);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: var(--sp-4);
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-status.is-visible { display: flex; }
+.login-status .material-symbols-rounded { font-size: 16px; }
+
+/* Staff login — visually subordinate, tucked below a divider */
+.staff-toggle-row {
+  text-align: center;
+  margin-top: var(--sp-2);
+}
+
+.staff-toggle-row button {
+  background: none; border: none; cursor: pointer;
+  font-size: 12.5px; font-weight: 600; color: var(--text-muted);
+  padding: 4px 8px;
+}
+
+.staff-toggle-row button:hover { color: var(--ink-700); }
+
+.staff-panel {
+  display: none;
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px dashed var(--border);
+}
+
+.staff-panel.is-open { display: block; }
+
+.staff-panel__label {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--gold-700);
+  margin-bottom: var(--sp-3);
+}
+
+.staff-panel__label .material-symbols-rounded { font-size: 15px; }
+
+/* Demo credentials helper card — this is a prototype affordance, not
+   something that ships to a real login screen */
+.demo-panel {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+  background: var(--surface-sunk);
+}
+
+.demo-panel__label {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--text-muted);
+  margin-bottom: var(--sp-3);
+}
+
+.demo-panel__label .material-symbols-rounded { font-size: 15px; }
+
+.demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.demo-row:last-child { border-bottom: none; }
+.demo-row__role { font-weight: 700; color: var(--ink-900); min-width: 68px; }
+.demo-row__creds { color: var(--text-muted); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; }
+
+.demo-row button {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink-700);
+}
+
+.demo-row button:hover { border-color: var(--ink-600); }

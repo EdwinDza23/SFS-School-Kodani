@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Results · Student Portal · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Student Portal</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Student navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Academic Results &amp; Marks</h1>
+          <span>Class IX • Term &amp; Test Performance</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Student navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <!-- Exam Tabs -->
+        <section>
+          <div class="tab-group" id="exam-tabs"></div>
+        </section>
+
+        <!-- KPI Summary for Exam -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">analytics</span> Overall Percentage</span>
+            <div class="kpi-card__value" id="kpi-exam-pct">–</div>
+            <span class="kpi-card__delta" id="kpi-exam-total"></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">military_tech</span> Overall Grade</span>
+            <div class="kpi-card__value" id="kpi-exam-grade">–</div>
+            <span class="kpi-card__delta">Class IX Standard</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">star</span> Highest Subject</span>
+            <div class="kpi-card__value" style="font-size:18px;" id="kpi-exam-top">–</div>
+            <span class="kpi-card__delta" id="kpi-exam-top-marks"></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">event</span> Exam Date</span>
+            <div class="kpi-card__value" style="font-size:16px;" id="kpi-exam-date">–</div>
+            <span class="kpi-card__delta">Official Record</span>
+          </div>
+        </section>
+
+        <!-- Subject Marks Table -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2 id="table-exam-title">Subject-wise Marks</h2>
+              <p>Score breakdown &amp; performance bars</p>
+            </div>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr><th>Subject</th><th>Marks Obtained</th><th>Performance</th><th>Grade</th></tr>
+              </thead>
+              <tbody id="results-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "student", page: "results", roleLabel: "Student" });
+    let activeExam = "Unit Test 1";
+
+    function render() {
+      if (!session) return;
+      const activeId = session.activeStudentId;
+      const allResults = PORTAL_DATA.resultsByStudent[activeId] || [];
+
+      // Extract unique exam names
+      const examNames = Array.from(new Set(allResults.map(r => r.exam)));
+      if (!examNames.length) examNames.push("Unit Test 1");
+
+      // Render Tabs
+      const tabsEl = document.getElementById("exam-tabs");
+      tabsEl.innerHTML = examNames.map(name => `
+        <button class="tab-btn${name === activeExam ? ' is-active' : ''}" onclick="selectExam('${name}')">${name}</button>
+      `).join("");
+
+      // Filter for active exam
+      const examResults = allResults.filter(r => r.exam === activeExam);
+      const tbody = document.getElementById("results-table-body");
+      document.getElementById("table-exam-title").textContent = `${activeExam} — Subject-wise Marks`;
+
+      if (!examResults.length) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><span class="material-symbols-rounded">military_tech</span><p>No results published for ${activeExam}.</p></div></td></tr>`;
+        return;
+      }
+
+      // Calculate totals
+      let totalObtained = 0;
+      let totalMax = 0;
+      let topSubject = { subject: "—", marks: 0, maxMarks: 50 };
+
+      examResults.forEach(r => {
+        totalObtained += r.marks;
+        totalMax += r.maxMarks;
+        if (r.marks > topSubject.marks) topSubject = r;
+      });
+
+      const overallPct = Math.round((totalObtained / totalMax) * 100);
+      document.getElementById("kpi-exam-pct").textContent = overallPct + "%";
+      document.getElementById("kpi-exam-total").textContent = `${totalObtained} of ${totalMax} total marks`;
+      document.getElementById("kpi-exam-grade").textContent = overallPct >= 85 ? 'A+' : (overallPct >= 75 ? 'A' : 'B+');
+      document.getElementById("kpi-exam-top").textContent = topSubject.subject;
+      document.getElementById("kpi-exam-top-marks").textContent = `${topSubject.marks} / ${topSubject.maxMarks} marks`;
+      document.getElementById("kpi-exam-date").textContent = PortalShared.fmtShort(examResults[0].date);
+
+      tbody.innerHTML = examResults.map(r => {
+        const pct = Math.round((r.marks / r.maxMarks) * 100);
+        const statusClass = PortalShared.pctClass(pct);
+        const stampClass = r.grade.includes('A') ? 'stamp--positive' : 'stamp--pending';
+
+        return `<tr>
+          <td class="register-table__name">${r.subject}</td>
+          <td><strong>${r.marks}</strong> / ${r.maxMarks}</td>
+          <td style="min-width: 140px;">
+            <div class="marks-bar-row">
+              <div class="marks-bar"><div class="marks-bar__fill marks-bar__fill--${statusClass}" style="width:${pct}%;"></div></div>
+              <span class="register-table__meta">${pct}%</span>
+            </div>
+          </td>
+          <td><span class="stamp ${stampClass}">${r.grade}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function selectExam(name) {
+      activeExam = name;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

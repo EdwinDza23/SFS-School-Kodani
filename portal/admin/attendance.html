@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mark Attendance · Admin · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Admin</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Admin navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Mark Attendance</h1>
+          <span>Daily register for August 3, 2026</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Admin navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <!-- Live KPI Summary -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">groups</span> Total Students</span>
+            <div class="kpi-card__value" id="kpi-total">6</div>
+            <span class="kpi-card__delta">Registered in demo</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">check_circle</span> Present Today</span>
+            <div class="kpi-card__value" id="kpi-present">5</div>
+            <span class="kpi-card__delta" id="kpi-present-pct">83% attendance</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">cancel</span> Absent Today</span>
+            <div class="kpi-card__value" id="kpi-absent">1</div>
+            <span class="kpi-card__delta is-down">Needs follow-up</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-card__label"><span class="material-symbols-rounded">schedule</span> Late Arrival</span>
+            <div class="kpi-card__value" id="kpi-late">0</div>
+            <span class="kpi-card__delta">Marked late</span>
+          </div>
+        </section>
+
+        <!-- Marking Table Panel -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Class Register — Today</h2>
+              <p>Toggle present/absent/late status for each student</p>
+            </div>
+            <button class="btn btn--primary btn--sm" onclick="saveAttendance()">
+              <span class="material-symbols-rounded">save</span> Save &amp; Submit Attendance
+            </button>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr><th>Student</th><th>Class &amp; Sec</th><th>Monthly Att.</th><th>Today's Status</th></tr>
+              </thead>
+              <tbody id="att-marking-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "admin", page: "attendance", roleLabel: "Admin" });
+
+    function render() {
+      const register = PORTAL_DATA.todayAttendanceRegister || [];
+      const tbody = document.getElementById("att-marking-body");
+
+      let presentCount = 0;
+      let absentCount = 0;
+      let lateCount = 0;
+
+      register.forEach(r => {
+        if (r.status === "present") presentCount++;
+        else if (r.status === "absent") absentCount++;
+        else if (r.status === "late") lateCount++;
+      });
+
+      const total = register.length;
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-present").textContent = presentCount;
+      document.getElementById("kpi-absent").textContent = absentCount;
+      document.getElementById("kpi-late").textContent = lateCount;
+      document.getElementById("kpi-present-pct").textContent = Math.round((presentCount / total) * 100) + "% attendance today";
+
+      tbody.innerHTML = register.map(r => `
+        <tr>
+          <td>
+            <span class="register-table__name">${r.name}</span><br>
+            <span class="register-table__meta">${r.studentId}</span>
+          </td>
+          <td>${r.grade} - ${r.section}</td>
+          <td><strong>88%</strong></td>
+          <td>
+            <div class="att-toggle">
+              <button class="${r.status === 'present' ? 'is-present' : ''}" onclick="setStatus('${r.studentId}', 'present')">Present</button>
+              <button class="${r.status === 'absent' ? 'is-absent' : ''}" onclick="setStatus('${r.studentId}', 'absent')">Absent</button>
+              <button class="${r.status === 'late' ? 'is-late' : ''}" onclick="setStatus('${r.studentId}', 'late')">Late</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function setStatus(studentId, status) {
+      const item = (PORTAL_DATA.todayAttendanceRegister || []).find(x => x.studentId === studentId);
+      if (item) {
+        item.status = status;
+        render();
+      }
+    }
+
+    function saveAttendance() {
+      PortalUI.showToast("Today's attendance saved and submitted successfully!");
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Directory · Admin · S.F.S School Kodani</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-sidebar__brand">
+        <img src="/assets/images/sfs-logo.png" alt="S.F.S Kodani Logo" class="app-sidebar__logo">
+        <span class="app-sidebar__brand-text">
+          <span class="app-sidebar__brand-name">S.F.S Kodani</span>
+          <span class="app-sidebar__brand-role" id="sidebar-role-label">Admin</span>
+        </span>
+      </div>
+
+      <nav class="app-nav" id="sidebar-nav" aria-label="Admin navigation"></nav>
+
+      <div class="app-sidebar__footer">
+        <a class="app-nav__link" href="/index.html">
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span> Back to main site
+        </a>
+        <a class="app-nav__link" href="#" data-logout>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span> Log out
+        </a>
+      </div>
+    </aside>
+
+    <div>
+      <header class="app-topbar">
+        <div class="app-topbar__title">
+          <h1>Student Directory</h1>
+          <span>All enrolled student records</span>
+        </div>
+        <div class="app-topbar__user">
+          <div class="app-topbar__user-meta">
+            <strong data-user-name>&nbsp;</strong>
+            <span data-user-role>&nbsp;</span>
+          </div>
+          <div class="app-topbar__avatar" data-user-avatar>–</div>
+        </div>
+      </header>
+
+      <nav class="app-mobile-tabs" id="mobile-nav" aria-label="Admin navigation (mobile)"></nav>
+
+      <main class="app-main fade-up">
+        <!-- Search & Filters -->
+        <section>
+          <div class="search-wrap">
+            <span class="material-symbols-rounded search-icon">search</span>
+            <input type="text" id="student-search" placeholder="Search by student name, ID (e.g. SFS24015), or guardian name...">
+          </div>
+
+          <div class="filter-chips" id="status-filters">
+            <button class="filter-chip is-active" data-status="all">All Students</button>
+            <button class="filter-chip" data-status="paid">Fees Paid</button>
+            <button class="filter-chip" data-status="pending">Fee Pending</button>
+            <button class="filter-chip" data-status="overdue">Fee Overdue</button>
+          </div>
+        </section>
+
+        <!-- Students Table -->
+        <section class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Student Register</h2>
+              <p>Click any row to expand guardian &amp; contact details</p>
+            </div>
+            <button class="btn btn--primary btn--sm" data-stub-action="Add Student form modal — coming in Phase 2">
+              <span class="material-symbols-rounded">person_add</span> Add Student
+            </button>
+          </div>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr><th>Student</th><th>Grade &amp; Sec</th><th>Attendance</th><th>Fee Status</th><th>Details</th></tr>
+              </thead>
+              <tbody id="student-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/portal-data.js"></script>
+  <script src="/js/portal-auth.js"></script>
+  <script src="/js/portal-ui.js"></script>
+  <script src="/js/portal-shared.js"></script>
+  <script>
+    const session = PortalShared.init({ role: "admin", page: "students", roleLabel: "Admin" });
+    let activeStatus = "all";
+    let searchQuery = "";
+
+    function render() {
+      const students = PORTAL_DATA.studentsExtended || [];
+      const tbody = document.getElementById("student-table-body");
+
+      const filtered = students.filter(s => {
+        const matchesStatus = activeStatus === "all" || s.feeStatus === activeStatus;
+        const q = searchQuery.toLowerCase();
+        const matchesSearch = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || s.guardianName.toLowerCase().includes(q);
+        return matchesStatus && matchesSearch;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><span class="material-symbols-rounded">search_off</span><p>No student records match your query.</p></div></td></tr>`;
+        return;
+      }
+
+      const statusLabel = { paid: "Paid", pending: "Pending", overdue: "Overdue" };
+      const statusClass = { paid: "stamp--positive", pending: "stamp--pending", overdue: "stamp--negative" };
+
+      tbody.innerHTML = filtered.map(s => `
+        <tr class="expand-row" onclick="toggleExpand('${s.id}')" id="row-${s.id}">
+          <td>
+            <span class="register-table__name">${s.name}</span><br>
+            <span class="register-table__meta">${s.id}</span>
+          </td>
+          <td>${s.grade} - ${s.section}</td>
+          <td><strong>${s.attendance}%</strong></td>
+          <td><span class="stamp ${statusClass[s.feeStatus]}">${statusLabel[s.feeStatus]}</span></td>
+          <td><span class="material-symbols-rounded expand-chevron">expand_more</span></td>
+        </tr>
+        <tr class="expand-detail-row" id="detail-${s.id}">
+          <td colspan="5">
+            <div class="expand-inner">
+              <div>
+                <div class="expand-field__label">Guardian Name</div>
+                <div class="expand-field__value">${s.guardianName}</div>
+              </div>
+              <div>
+                <div class="expand-field__label">Guardian Contact</div>
+                <div class="expand-field__value">📞 ${s.guardianPhone}</div>
+              </div>
+              <div>
+                <div class="expand-field__label">Residential Address</div>
+                <div class="expand-field__value">${s.address}</div>
+              </div>
+              <div>
+                <div class="expand-field__label">Date of Birth</div>
+                <div class="expand-field__value">${PortalShared.fmtDate(s.dob)}</div>
+              </div>
+              <div>
+                <div class="expand-field__label">Admission Date</div>
+                <div class="expand-field__value">${PortalShared.fmtDate(s.admissionDate)}</div>
+              </div>
+              <div>
+                <div class="expand-field__label">Actions</div>
+                <div class="expand-field__value">
+                  <button class="btn btn--ghost btn--sm" onclick="event.stopPropagation(); PortalUI.showToast('Edit profile for ${s.name} coming in Phase 2');">
+                    <span class="material-symbols-rounded" style="font-size:16px;">edit</span> Edit
+                  </button>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleExpand(id) {
+      const row = document.getElementById("row-" + id);
+      const detail = document.getElementById("detail-" + id);
+      if (row && detail) {
+        row.classList.toggle("is-open");
+        detail.classList.toggle("is-open");
+      }
+    }
+
+    document.getElementById("student-search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll("#status-filters .filter-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#status-filters .filter-chip").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        activeStatus = btn.dataset.status;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
